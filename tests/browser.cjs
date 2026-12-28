@@ -70,9 +70,19 @@ const endpoint = process.argv[2] || pathToFileURL(path.resolve("docs/index.html"
   await pick("#expected input[type=file]").setInputFiles({name:"bad.csv",mimeType:"text/csv",buffer:Buffer.from("id,id\na,b")});
   await pick("#expected .issue").filter({hasText:"distinct"}).waitFor();
   await click("#expected [data-mode=folder]");
-  await pick("#expected input[type=file]").setInputFiles(path.resolve('skills/roll-call/agents'));
-  await pick("#expected .count").filter({hasText:'1 item'}).waitFor();
-  await load("actual","files.txt","openai.yaml\n");
+  // Open the chooser through the same control as a visitor. Require both a
+  // root file and a nested file with the same name to be listed distinctly.
+  const folder=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"rollcall-batch-"));
+  try {
+    fs.mkdirSync(path.join(folder,"north"));
+    fs.writeFileSync(path.join(folder,"notes.txt"),"A");
+    fs.writeFileSync(path.join(folder,"north","notes.txt"),"B");
+    const [chooser]=await Promise.all([page.waitForEvent("filechooser"), click("#expected label.picker")]);
+    assert(chooser.isMultiple());
+    await chooser.setFiles(folder);
+    await pick("#expected .count").filter({hasText:"2 items"}).waitFor();
+    await load("actual","files.txt","north/notes.txt\nnotes.txt\n");
+  } finally {fs.rmSync(folder,{recursive:true,force:true});}
   await submit();assert.equal(await text("#verdict"),"COVERED");
   await click("#expected [data-mode=paste]");await click("#actual [data-mode=paste]");
   await input("expected","new");await input("actual","stale");await submit();
