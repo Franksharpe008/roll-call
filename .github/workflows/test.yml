@@ -27,6 +27,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm install --no-save --ignore-scripts playwright@1.62.1
-      - run: npx playwright install chromium
-      - run: node tests/browser.cjs
-      - run: node tests/parity.cjs
+      - name: Check real folder selection and both exports in full Chrome
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          test -x "$CHROME_BIN"
+          "$CHROME_BIN" --version
+          node tests/browser.cjs
+      - name: Compare all 24 paired batches
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          node tests/parity.cjs

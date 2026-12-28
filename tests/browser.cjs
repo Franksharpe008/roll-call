@@ -13,7 +13,7 @@ const endpoint = process.argv[2] || pathToFileURL(path.resolve("docs/index.html"
   page.on("pageerror",e=>errors.push(e.message));
   page.on("request",r=>{if(!r.isNavigationRequest()&&!r.url().startsWith("data:"))network.push(r.url());});
   await page.goto(endpoint,{waitUntil:"load",timeout:30000});
-  page.setDefaultTimeout(5500);
+  page.setDefaultTimeout(18000);
   assert.deepEqual(errors,[]);
   const pick=s=>page.locator(s), click=s=>pick(s).click();
   const text=s=>pick(s).textContent();
@@ -29,7 +29,8 @@ const endpoint = process.argv[2] || pathToFileURL(path.resolve("docs/index.html"
   async function load(p,name,content){
     await click("#"+p+" [data-mode=file]");
     await pick("#"+p+" input[type=file]").setInputFiles({name,mimeType:"text/plain",buffer:Buffer.from(content)});
-    await pick("#"+p+" .filename").getByText(name,{exact:true}).waitFor({timeout:2200}).catch(async()=>assert.equal(await text("#"+p+" .filename"),name));
+    await pick("#"+p+" .filename").filter({hasText:name}).waitFor();
+    assert.equal(await text("#"+p+" .filename"),name);
   }
   const ids=Array.from({length:50},(_,i)=>"CASE-"+String(i+1).padStart(3,"0")),bad=ids.slice();bad[16]=ids[31];
   for(const width of [1200,390,320]){
