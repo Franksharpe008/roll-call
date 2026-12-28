@@ -1,5 +1,5 @@
 // Use the shipped UI and CLI for every pair. Only synthetic data enters the browser.
-const {chromium}=require('playwright');
+const engine = require("playwright")[process.env.ENGINE || "chromium"];
 const assert=require('node:assert/strict');
 const {spawnSync}=require('node:child_process');
 const path=require("node:path"),fs=require("node:fs"),os=require("node:os");
@@ -30,7 +30,7 @@ function fingerprint(r){
     issues:r.issues.map(i=>[i.kind,i.id,i.expected,i.actual]).sort(),remaining:r.remaining.map(i=>[i.id,i.reason,i.revision]).sort()};
 }
 (async()=>{
-const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined});
+const browser=await engine.launch({executablePath:process.env.ENGINE==="firefox"?undefined:process.env.CHROME_BIN||undefined,headless:!process.env.HEADED});
 try{
  const page=await browser.newPage();
  await page.goto(process.argv[2]||pathToFileURL(path.resolve("docs/index.html")).href);

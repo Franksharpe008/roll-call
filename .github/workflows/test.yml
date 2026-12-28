@@ -18,7 +18,19 @@ jobs:
       - run: python -m pip install -r skills/roll-call/requirements.txt
       - run: python -m unittest discover -s tests -v
   browser:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            engine: firefox
+          - os: macos-latest
+            engine: chromium
+          - os: ubuntu-latest
+            engine: chromium
+    runs-on: ${{ matrix.os }}
+    env:
+      ENGINE: ${{ matrix.engine }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -27,13 +39,18 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm install --no-save --ignore-scripts playwright@1.62.1
-      - name: Check real folder selection and both exports in full Chrome
+      - if: matrix.engine == 'firefox'
+        run: npx playwright install firefox
+      - if: matrix.os == 'macos-latest'
+        run: echo "CHROME_BIN=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" >> "$GITHUB_ENV"
+      - if: matrix.os == 'ubuntu-latest' && matrix.engine == 'chromium'
+        run: echo "CHROME_BIN=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Check folder selection and both exports
         run: |
-          export CHROME_BIN="$(command -v google-chrome)"
-          test -x "$CHROME_BIN"
-          "$CHROME_BIN" --version
-          node tests/browser.cjs
+          if [[ "$RUNNER_OS" == "Linux" && "$ENGINE" == "chromium" ]]; then
+            HEADED=1 xvfb-run -a node tests/browser.cjs
+          else
+            node tests/browser.cjs
+          fi
       - name: Compare all 24 paired batches
-        run: |
-          export CHROME_BIN="$(command -v google-chrome)"
-          node tests/parity.cjs
+        run: node tests/parity.cjs

@@ -1,12 +1,12 @@
 // Use a fresh browser context. Leave all test inputs in memory.
-const { chromium } = require("playwright");
+const engine = require("playwright")[process.env.ENGINE || "chromium"];
 const assert = require("node:assert/strict");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
 const fs = require("node:fs");
 const endpoint = process.argv[2] || pathToFileURL(path.resolve("docs/index.html")).href;
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined,headless:true});
+ const browser=await engine.launch({executablePath:process.env.ENGINE==="firefox"?undefined:process.env.CHROME_BIN||undefined,headless:!process.env.HEADED});
  try{
   const page=await browser.newPage({acceptDownloads:true});
   const errors=[], network=[];
