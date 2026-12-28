@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Compare lists, CSV exports and folder names on your own device. Find missing items, duplicates and unexpected results. Download a coverage report.">
+<title>Roll Call · Check every item in a batch</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#122446;--muted:#496079;--blue:#194cce;--line:#d2dbe6;--tint:#e9f0ff;--paper:#f6f7f9;--red:#aa321c;--green:#086140;--gold:#ffd563;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.01em}
+.wrap{max-width:1120px;padding:0 32px;margin:auto}
+header{background:#102346;color:#fff;position:relative;padding-bottom:68px}
+nav,.row,.actions,footer,.tabbar,.brand,.import,.downloads{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,.row,.actions,footer{justify-content:space-between}
+nav{padding:21px 0;border-bottom:1px solid #ffffff2b}
+.brand{font-size:24px;letter-spacing:-1.05px;font-weight:760;gap:9px}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:4px}
+nav a{color:white;text-decoration:none;font-weight:550;font-size:14px}nav a:hover{text-decoration:underline}
+nav .links{display:flex;gap:26px;align-items:center}
+h1{font-size:clamp(40px,5.4vw,69px);letter-spacing:-.047em;line-height:1.05;margin:0;font-weight:680}
+h1 em{display:inline-block;font-family:Georgia,serif;font-weight:400;color:var(--gold);letter-spacing:-.034em}
+.lead{display:grid;grid-template-columns:1fr 180px;gap:24px;align-items:center;margin:38px 0 12px}
+.lead p{max-width:680px;color:#d0dcef;font-size:18px;line-height:1.45;margin:13px 0 0}
+.art{max-width:100%;transform:rotate(5deg)}
+main{position:relative;margin-top:-45px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card,#report{background:white;border:1px solid var(--line);box-shadow:0 4px 16px #0b1f3e08;border-radius:18px;padding:24px;min-width:0}
+.num{font:600 12px var(--mono);background:var(--tint);color:#1245ae;padding:7px 8px;border-radius:8px;vertical-align:middle;margin-right:10px;letter-spacing:.02em}
+h2,h3,p{margin:0}
+h2{font-size:24px;line-height:1.25;letter-spacing:-.025em}
+h3{font-size:17px;letter-spacing:-.015em}
+.hint,.info,footer,.byline{font-size:14px;color:var(--muted)}
+.hint{margin:8px 0 16px}
+button,textarea,select,input{font:inherit;color:inherit}
+button,.picker{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:14px;font-weight:600;line-height:1.3;min-height:42px;background:#fff;border:1px solid #bfccdb;border-radius:10px;padding:10px 15px}
+button:hover,.picker:hover{background:#eef3fd;border-color:var(--blue)}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,a:focus-visible,textarea:focus,select:focus,input:focus,summary:focus-visible,.picker:focus-within{outline:3px solid #5588ff;outline-offset:2px}
+.tabbar{gap:3px;background:#f0f3f8;border-radius:10px;padding:4px;margin:0 0 14px;flex-wrap:nowrap}
+.tabbar button{flex:1;background:transparent;color:var(--muted);border:0;min-height:37px;padding:8px 4px;white-space:nowrap;border-radius:7px}
+.tabbar button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #0b1f3e1c;color:var(--blue)}
+textarea{width:100%;height:148px;resize:vertical;border:1px solid #b9c7d7;border-radius:10px;background:white;padding:14px 15px;font:15px/1.6 var(--mono);display:block}
+textarea::placeholder{font:15px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;color:#5b7189}
+.import{border:1px dashed #a6b8cf;min-height:148px;border-radius:10px;justify-content:center;flex-direction:column;background:#fafbff;padding:12px;text-align:center;gap:6px}
+.import.over{background:var(--tint)}
+.picker{color:var(--blue);position:relative}
+.picker input{position:absolute;opacity:0;width:1px;height:1px}
+.filename,.info,.issue,.scope,td{overflow-wrap:anywhere}
+.filename{font-weight:600;font-size:14px;max-width:100%}
+select,input[type=text]{border:1px solid #aebfd3;background:white;border-radius:8px;width:100%;padding:9px 12px;min-height:42px;font-size:16px}
+.card label.field{display:block;margin:10px 0;font-weight:600;font-size:14px}
+.card label.field>*{margin-top:4px;font-weight:400}
+.info{margin:11px 0 0;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.count{font:600 13px var(--mono);color:var(--ink)}
+.clear{border:none;padding:3px;color:var(--blue);min-height:30px;background:transparent}
+.actions{padding:20px 0;gap:14px}
+.privacy{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.privacy svg{flex-shrink:0}
+.primary{background:var(--blue);color:white;font-size:17px;min-height:52px;padding:13px 23px;border:1px solid transparent;gap:22px}
+.primary:hover{background:#103ca8}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:14px;padding:4px 0}
+.issue{color:var(--red);font-size:15px;font-weight:600;margin-top:8px}
+#report{margin:8px 0 24px;scroll-margin-top:16px}
+#verdict{font:700 13px var(--mono);letter-spacing:.06em;color:var(--red);margin-bottom:7px}
+#report.good #verdict{color:var(--green)}
+#headline{font-size:clamp(26px,4vw,36px)}
+#stats{margin:16px 0 8px;display:flex;flex-wrap:wrap;gap:8px}
+#stats span{padding:7px 12px;background:#f1f4fa;border-radius:8px;font-size:14px;font-weight:600}
+.scroll{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left;table-layout:fixed}
+td,th{padding:12px 8px;vertical-align:top;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+td:first-child{font-weight:600;color:var(--red)}
+td:nth-child(2){font-family:var(--mono);white-space:pre-wrap}
+.scope{font-size:14px;color:var(--muted);margin-top:15px}
+.help{border-top:1px solid var(--line);padding:18px 0;margin:4px 0}
+.help summary{color:var(--ink);font-size:16px}
+.help p{color:var(--muted);margin:10px 0;max-width:850px;font-size:15px}
+footer{border-top:1px solid var(--line);padding:22px 0 42px;gap:12px}
+footer a{font-weight:600}
+@media(max-width:780px){
+ .wrap{padding:0 18px}.lead{display:block;margin:26px 0 0}.art{display:none}.lead p{font-size:16px}.grid{grid-template-columns:1fr;gap:14px}.card,#report{padding:18px}
+ nav{padding:15px 0}.brand{font-size:21px}nav .links{gap:15px}.link-skill{display:none}
+ .actions{flex-direction:column-reverse;align-items:stretch}.privacy{justify-content:center;font-size:13px}.primary{width:100%}
+ header{padding-bottom:58px}main{margin-top:-32px}h2{font-size:22px}textarea{height:116px;font-size:16px}.import{min-height:116px}
+ table,tbody,td,tr{display:block}thead{position:absolute;clip:rect(0 0 0 0);height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+ tr{border-top:1px solid var(--line);padding:10px 0}td{display:grid;grid-template-columns:34% 1fr;gap:10px;border:0;padding:4px 0}
+ td::before{content:attr(data-label);font:500 13px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--muted)}
+ .downloads{gap:6px}.downloads button{font-size:13px;padding:9px}
+}
+@media(max-width:390px){.wrap{padding:0 12px}.card,#report{padding:14px}.tabbar button{font-size:13px}.privacy{align-items:flex-start}.lead p{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav><div class="brand"><svg width="32" height="32" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#ffd563"/><path d="m7 11 3 3 5-6M7 22l3 3 5-6m4-8h7m-7 11h7" stroke="#102346" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Roll Call</div>
+<div class="links"><a class="link-skill" href="https://github.com/Franksharpe008/roll-call#install-the-skill">Agent skill</a><a href="https://github.com/Franksharpe008/roll-call">GitHub ↗</a></div></nav>
+<div class="lead"><div>
+<h1>Did anything <em>slip through?</em></h1>
+<p>Compare what you expected with what came back. Find missing items, duplicates and unexpected results, even when the counts match.</p>
+</div>
+<svg class="art" viewBox="0 0 184 124" aria-hidden="true"><g stroke="#829bc1" stroke-width="1.4" stroke-dasharray="4 4" fill="none"><path d="M45 23h96M45 62h96M45 101h96"/></g><g fill="#335386" stroke="#698dc2"><rect x="12" y="10" width="61" height="25" rx="6"/><rect x="12" y="49" width="61" height="25" rx="6"/><rect x="12" y="88" width="61" height="25" rx="6"/></g><g stroke="#d7e9ff" stroke-width="3.5" stroke-linecap="round"><path d="M24 23h26M24 62h36M24 101h30"/></g><g fill="#ffd563"><circle cx="143" cy="23" r="15"/><circle cx="143" cy="101" r="15"/></g><circle cx="143" cy="62" r="15" stroke="#ffd563" stroke-dasharray="3 3" stroke-width="2" fill="#102346"/><g fill="none" stroke="#102346" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m136 23 5 5 9-11M136 101l5 5 9-11"/></g></svg>
+</div></div></header>
+<div class="wrap"><main>
+<noscript>Enable JavaScript for local checking or use the downloadable Python skill.</noscript>
+<div class="grid" id="inputs"></div>
+<div class="actions">
+<div class="privacy"><svg width="17" height="20" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="10" width="16" height="12" rx="3"/><path d="M5 10V7a5 5 0 0 1 10 0v3m-5 4v4"/></svg>Runs on this device. Your files stay here.</div>
+<button class="primary" id="compare">Check coverage <span aria-hidden="true">→</span></button></div>
+<div class="issue" id="error" role="alert"></div>
+<section id="report" tabindex="-1" hidden aria-labelledby="headline">
+<div class="row"><div aria-live="polite"><div id="verdict"></div><h2 id="headline"></h2></div>
+<div class="downloads"><button id="csv">Exceptions CSV ↓</button><button id="json">Full JSON ↓</button></div></div>
+<div id="stats"></div><div class="scroll" id="results">
+<table><thead><tr><th>Finding</th><th>Identifier</th><th>Expected</th><th>Results</th><th>Details</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="scope" id="limit"></div>
+<p class="scope">Each expected ID should appear once in results. A match confirms coverage under your selected rules. Review content separately before acting on a result.</p>
+</section>
+<details class="help"><summary>How do I compare my own work?</summary>
+<p>Use the original roster on the left and the work returned on the right. Match stable identifiers such as application IDs, ticket numbers, document paths or filenames. When several results per ID are intentional, make a unique ID for each unit of work first.</p>
+<p>Paste one spreadsheet column without the header, select a UTF-8 TXT list, or open a CSV or TSV with headers. Use the column picker to choose the ID. For Excel workbooks, paste the ID column, save as CSV, or run the <a href="https://github.com/Franksharpe008/roll-call#install-the-skill">agent skill</a> directly on the workbook.</p>
+<p>Folder mode compares relative file paths, including extensions and subfolders, as supplied by your browser. It only reads names. To compare revisions, select matching version columns in two tables. The agent skill can also check file contents against recorded fingerprints.</p>
+<p>Matching preserves capitalization and leading zeros. Empty lines are ignored. Remove surrounding spaces. Each list can have up to 100,000 entries and each table can be up to 32 MiB. Select a file again after editing it. Clear both panels or close this page to discard the inputs. Keep downloaded reports private.</p></details>
+</main>
+<footer><span>Roll Call by <a href="https://github.com/Franksharpe008">Frank Sharpe</a> · MIT</span><a href="https://github.com/Franksharpe008/roll-call">Found a gap? Star Roll Call on GitHub ↗</a></footer>
+</div>
+<template id="panel">
+<section class="card"><h2><span class="num"></span><span class="title"></span></h2><p class="hint"></p>
+<div class="tabbar" role="group"><button data-mode="paste">Paste IDs</button><button data-mode="file">Open list</button><button data-mode="folder">Folder</button></div>
+<textarea autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="One ID per line, without a header"></textarea>
+<div class="import" hidden><label class="picker"><span></span><input type="file"></label><div class="filename"></div><div class="hint2 byline"></div></div>
+<div class="config" hidden>
+<label class="field">ID column<select class="key"></select></label>
+<details><summary>Check revisions or completion</summary>
+<label class="field">Revision column<select class="rev"></select></label>
+<div class="completion"><label class="field">Status column<select class="status"></select></label>
+<label class="field done" hidden>Required status<input type="text" placeholder="Exact value, including case" autocomplete="off"></label></div>
+</details></div>
+<div class="issue" role="alert"></div>
+<div class="info"><span class="count" aria-live="polite"></span><button class="clear">Clear</button></div>
+</section></template>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), maxRows=100000, maxBytes=32*1024*1024;
+const report=$("#report"), error=$("#error"), number=n=>n.toLocaleString("en-US");
+let latest=null;
+function invalidate(){
+  report.hidden=true; latest=null; error.textContent="";
+  $("#rows").replaceChildren(); $("#stats").replaceChildren(); $("#headline").textContent="";
+}
+function validate(value){
+  if(!value || value.trim()!==value || [...value].length>1024 || /[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/u.test(value))
+    throw Error("Check for an empty value, surrounding spaces, control characters or an ID over 1,024 characters.");
+  return value;
+}
+function lines(text){
+  return text.replace(/^\ufeff/,"").split(/\r\n?|\n/).map((key,i)=>({key,where:"line "+(i+1)})).filter(x=>x.key!=="");
+}
+function table(text,delim){
+  let row=[],rows=[],word="",quote=false,closed=false,started=false;
+  function cell(){row.push(word);word="";closed=false;started=false;}
+  function end(){if(row.length||started){cell();rows.push(row);row=[];} if(rows.length>maxRows+1)throw Error("Over 100,000 records.");}
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(quote){
+      if(c==='"'){
+        if(text[i+1]==='"'){word+='"';i++;}
+        else{quote=false;closed=true;}
+      }else word+=c;
+    }else if(c===delim)cell();
+    else if(c==="\n"||c==="\r"){end();if(c==="\r"&&text[i+1]==="\n")i++;}
+    else if(closed)throw Error("Unexpected text after a closing quote.");
+    else if(c==='"'&&!started){quote=true;started=true;}
+    else{word+=c;started=true;}
+  }
+  if(quote)throw Error("A quoted field was never closed.");
+  end();
+  const headers=rows.shift();
+  if(!headers||new Set(headers).size!==headers.length)throw Error("Use a header row with distinct column names.");
+  headers.forEach(validate);
+  const bad=rows.findIndex(r=>r.length!==headers.length);
+  if(bad>=0)throw Error("Row "+(bad+2)+" has a different width from the header.");
+  return {headers,rows};
+}
+const names={missing:"Missing",duplicate:"Duplicate",extra:"Unexpected",ambiguous_expected:"Repeated input",unverified_expected:"Check input",unverified_actual:"Check result",changed:"Changed",unfinished:"Unfinished"};
+function compare(a,b,revision,done){
+  if(!a.length)throw Error("Add the original list first.");
+  let matched=0,issues=[],remaining=[],counts={};
+  function flag(kind,id,x=[],y=[],detail=""){
+    counts[kind]=(counts[kind]||0)+1;
+    issues.push({kind,id,expected:x.map(t=>t.where),actual:y.map(t=>t.where),detail});
+  }
+  function group(items,left){
+    const map=new Map();
+    for(const r of items){
+      if(r.problem)flag(left?"unverified_expected":"unverified_actual",r.key,left?[r]:[],left?[]:[r],r.problem);
+      if(r.key){if(!map.has(r.key))map.set(r.key,[]);map.get(r.key).push(r);}
+    }
+    return map;
+  }
+  const left=group(a,true),right=group(b,false);
+  for(const id of new Set([...left.keys(),...right.keys()])){
+    const x=left.get(id)||[],y=right.get(id)||[];
+    if(x.length>1)flag("ambiguous_expected",id,x,y);
+    if(y.length>1)flag("duplicate",id,x,y);
+    if(!x.length)flag("extra",id,x,y);
+    if(x.length!==1||y.length>1||x[0].problem||y[0]?.problem)continue;
+    let reason="",detail="";
+    if(!y.length)reason="missing";
+    else if(revision&&x[0].rev!==y[0].rev){reason="changed"; detail="Expected revision “"+x[0].rev+"”, found “"+y[0].rev+"”";}
+    else if(done!==null&&y[0].state!==done){reason="unfinished"; detail="Expected status “"+done+"”, found “"+y[0].state+"”";}
+    if(reason){
+      flag(reason,id,x,y,detail);
+      remaining.push({id,reason,revision:x[0].rev||""});
+    }else matched++;
+  }
+  const code=(counts.ambiguous_expected||counts.unverified_expected||counts.unverified_actual)?2:issues.length?1:0;
+  return {version:1,verdict:["covered","gaps","incomplete"][code],exit_code:code,expected:a.length,actual:b.length,matched,counts,issues,remaining,scope:{match:"exact, one result per ID",revision,required_status:done}};
+}
+function panel(id,title,hint){
+  const el=$("#panel").content.firstElementChild.cloneNode(true);
+  el.id=id; $("#inputs").append(el);
+  const one=s=>el.querySelector(s),first=id==="expected", input=one("textarea"),chooser=one('input[type=file]'),box=one(".import"),
+        config=one(".config"),key=one(".key"),rev=one(".rev"),state=one(".status"),done=one(".done input"),issue=one(".issue");
+  one(".num").textContent=first?"01":"02";one(".title").textContent=title;
+  one(".hint").textContent=hint;one(".tabbar").setAttribute("aria-label",title+" format");
+  one(".clear").setAttribute("aria-label","Clear "+title.toLowerCase());input.setAttribute("aria-label",title);
+  one(".completion").hidden=first;
+  if(first)one("summary").textContent="Check revisions";
+  let mode="",entries=[],data=null,token=0,ready=false;
+  function count(n){one(".count").textContent=number(n)+" "+(n===1?"item":"items");}
+  function reset(){
+    token++;invalidate();input.value="";chooser.value="";issue.textContent="";
+    one(".filename").textContent="";config.hidden=true;one("details").open=false;
+    done.value="";one(".done").hidden=true;
+    for (const s of [key,rev,state])s.replaceChildren();
+    ready=false;entries=[];data=null;count(0);
+  }
+  function change(next){
+    if(next===mode)return;
+    mode=next; reset();
+    for(const t of el.querySelectorAll("[data-mode]"))t.setAttribute("aria-pressed",String(t.dataset.mode===mode));
+    input.hidden=mode!=="paste";box.hidden=mode==="paste";
+    chooser.toggleAttribute("webkitdirectory",mode==="folder");
+    chooser.multiple=mode==="folder";
+    chooser.accept=mode==="folder"?"":".csv,.tsv,.txt";
+    one(".picker span").textContent=mode==="folder"?"Choose folder":"Choose list";
+    chooser.setAttribute("aria-label",title+" "+mode);
+    one(".hint2").textContent=mode==="folder"?"Compare file paths within this folder":"CSV, TSV or TXT · Up to 32 MiB";
+  }
+  async function read(files){
+    if(!files.length)return;
+    reset();const ticket=token;
+    try{
+      one(".filename").textContent="Reading…";
+      if(mode==="folder"){
+        if(files.length>maxRows)throw Error("Over 100,000 files.");
+        entries=files.map(f=>{
+          if(!f.webkitRelativePath.includes("/"))throw Error("Folder selection is unavailable in this browser. Paste the file paths instead.");
+          const path=f.webkitRelativePath.split("/").slice(1).join("/");
+          return {key:path,where:path};
+        });
+        one(".filename").textContent=files[0].webkitRelativePath.split("/")[0];
+      }else{
+        const f=files[0];
+        if(files.length!==1||!/\.(csv|tsv|txt)$/i.test(f.name))throw Error("Choose one CSV, TSV or TXT file. For Excel, paste the ID column.");
+        if(f.size>maxBytes)throw Error("This file exceeds 32 MiB.");
+        const bytes=await f.arrayBuffer();
+        if(token!==ticket)return;
+        let text;
+        try{text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}catch{throw Error("Save the list as UTF-8 and try again.");}
+        if(/\.txt$/i.test(f.name))entries=lines(text);
+        else{
+          data=table(text,/\.csv$/i.test(f.name)?",":"\t");
+          for(const sel of [key,rev,state]){
+            if(sel===key&&data.headers.length>1)sel.add(new Option("Select a column",""));
+            if(sel!==key)sel.add(new Option("Skip this check",""));
+            data.headers.forEach((h,i)=>sel.add(new Option(h,String(i))));
+          }
+          if(data.headers.includes("id"))key.value=String(data.headers.indexOf("id"));
+          config.hidden=false;
+        }
+        one(".filename").textContent=f.name;
+      }
+      const n=data?data.rows.length:entries.length;
+      if(n>maxRows)throw Error("Over 100,000 items.");
+      count(n);ready=true;
+    }catch(e){
+      if(ticket!==token)return;
+      reset();issue.textContent=e.message;
+    }
+  }
+  for(const t of el.querySelectorAll("[data-mode]"))t.onclick=()=>change(t.dataset.mode);
+  input.oninput=()=>{invalidate();count(input.value.split(/\r\n?|\n/).filter(Boolean).length);};
+  one(".clear").onclick=()=>{reset();(mode==="paste"?input:chooser).focus();};
+  chooser.onchange=()=>read(Array.from(chooser.files));
+  box.ondragover=e=>{e.preventDefault();if(mode==="file")box.classList.add("over");};
+  box.ondragleave=()=>box.classList.remove("over");
+  box.ondrop=e=>{e.preventDefault();box.classList.remove("over");if(mode==="file")read(Array.from(e.dataTransfer.files));else{reset();issue.textContent="Use Choose folder to include all paths."; }};
+  config.oninput=invalidate;
+  config.onchange=()=>{invalidate();one(".done").hidden=state.value==="";};
+  change("paste");
+  return ()=>{
+    if(mode==="paste"){
+      if(input.value.length>maxBytes)throw Error("Paste a smaller list.");
+      entries=lines(input.value);
+      if(!entries.length)throw Error("Add "+title.toLowerCase()+" or open a list first.");
+    }else if(!ready)throw Error("Choose a "+(mode==="file"?"list":"folder")+" for "+title.toLowerCase()+" first.");
+    if(entries.length>maxRows)throw Error("Over 100,000 items.");
+    const columns=[key.value,rev.value,state.value].filter(v=>v!=="");
+    if(data&&key.value==="")throw Error("Select the ID column for "+title.toLowerCase()+".");
+    if(new Set(columns).size!==columns.length)throw Error("Use different columns for the ID, revision and status.");
+    if(state.value!==""&&(!done.value||done.value.trim()!==done.value))throw Error("Enter the exact required status without surrounding spaces.");
+    const items=(data?data.rows:entries).map((row,i)=>{
+      const obj={key:"",where:data?"row "+(i+2):row.where};
+      try{
+        obj.key=validate(data?row[key.value]:row.key);
+        if(rev.value!=="")obj.rev=validate(row[rev.value]);
+        if(state.value!=="")obj.state=validate(row[state.value]);
+      }catch(e){obj.problem=e.message;}
+      return obj;
+    });
+    return {items,revision:rev.value!=="",done:state.value===""?null:validate(done.value)};
+  };
+}
+const expected=panel("expected","Expected items","Start with the original list of files or records.");
+const actual=panel("actual","Results","Add the items that came back from the work.");
+function present(r){
+  latest=r;report.hidden=false;report.classList.toggle("good",!r.exit_code);
+  $("#verdict").textContent=["COVERED","GAPS FOUND","NEEDS REVIEW"][r.exit_code];
+  $("#headline").textContent=number(r.matched)+" of "+number(r.expected)+" matched once";
+  $("#stats").replaceChildren();
+  for(const [kind,n] of Object.entries(r.counts)){
+    const el=document.createElement("span");el.textContent=names[kind]+" · "+number(n);$("#stats").append(el);
+  }
+  const headings=["Finding","Identifier","Expected","Results","Details"];
+  $("#rows").replaceChildren();$("#results").hidden=!r.issues.length;
+  for(const issue of r.issues.slice(0,200)){
+    const row=document.createElement("tr");
+    const locations=arr=>arr.length?arr.slice(0,8).join(", ")+(arr.length>8?" …":""):"—";
+    [names[issue.kind],issue.id||"—",locations(issue.expected),locations(issue.actual),issue.detail||"—"].forEach((v,i)=>{
+      const td=document.createElement("td");td.dataset.label=headings[i];td.textContent=v;row.append(td);
+    });$("#rows").append(row);
+  }
+  $("#limit").textContent=(r.issues.length>200?"Showing 200 findings. Download the full report for every item. ":"")+
+    (r.issues.length?"Review exceptions before repeating any work. ":"All expected IDs accounted for. ")+
+    (r.scope.revision?"Revisions checked. ":"")+(r.scope.required_status?"Required status “"+r.scope.required_status+"”.":"");
+  $("#csv").hidden=!r.issues.length;
+  report.focus({preventScroll:true});report.scrollIntoView({block:"nearest"});
+}
+$("#compare").onclick=()=>{
+  invalidate();
+  try{
+    const a=expected(), b=actual();
+    if(a.revision!==b.revision)throw Error("Choose a revision column on both lists or turn both revision checks off.");
+    present(compare(a.items,b.items,a.revision,b.done));
+  }catch(e){error.textContent=e.message;error.scrollIntoView({block:"nearest"});}
+};
+function download(name,content,type){
+  const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));
+  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+$("#json").onclick=()=>{if(latest)download("roll-call-report.json",JSON.stringify(latest,null,2),"application/json");};
+$("#csv").onclick=()=>{
+  if(!latest)return;
+  const cell=s=>'"'+(/^\s*[=+@＝＋＠－-]/u.test(s)?"'":"")+s.replaceAll('"','""')+'"';
+  const out=["issue,id,expected_location,actual_location,detail"];
+  for(const r of latest.issues)out.push([r.kind,r.id,r.expected.join(" | "),r.actual.join(" | "),r.detail].map(cell).join(","));
+  download("roll-call-exceptions.csv","\ufeff"+out.join("\r\n")+"\r\n","text/csv;charset=utf-8");
+};
+</script>
+</body>
+</html>

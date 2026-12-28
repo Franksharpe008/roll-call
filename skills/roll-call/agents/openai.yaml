@@ -1,0 +1,4 @@
+interface:
+  display_name: "Roll Call"
+  short_description: "Find skipped or repeated items in a batch of work"
+  default_prompt: "Use $roll-call to compare my original batch with its results and identify missing, repeated or unfinished items."

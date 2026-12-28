@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 445" width="1200" height="445" role="img" aria-labelledby="title desc">
+<title id="title">Roll Call — Did anything slip through?</title>
+<desc id="desc">50 tickets expected, 50 results received. One skipped ID and one duplicate leave 48 clean matches.</desc>
+<rect width="1200" height="445" rx="19" fill="#102346"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="57" y="52" width="46" height="46" rx="12" fill="#ffd563"/>
+<path d="m68 66 4 4 7-8m-11 19 4 4 7-8m5-11h10m-10 15h10" stroke="#102346" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="118" y="88" font-size="36" font-weight="700" letter-spacing="-1.4" fill="white">Roll Call</text>
+<text x="52" y="203" font-size="78" font-weight="700" letter-spacing="-3" fill="white">Did anything</text>
+<text x="55" y="282" font-size="86" font-family="Georgia,serif" font-style="italic" letter-spacing="-3" fill="#ffd563">slip through?</text>
+<text x="59" y="363" font-size="24" fill="#d0dcef">Check every ID, even when the counts match.</text>
+<g transform="translate(654 46)">
+<rect x="12" y="12" width="487" height="345" rx="22" fill="#091630"/>
+<rect width="487" height="345" rx="22" fill="#ffffff"/>
+<text x="31" y="48" fill="#496079" font-family="monospace" font-size="17" font-weight="700">50 EXPECTED    /    50 RESULTS</text>
+<text x="28" y="110" font-size="43" font-weight="bold" fill="#122446" letter-spacing="-1.7">48 matched once</text>
+<path d="M31 139h424M31 212h424M31 285h424" stroke="#d2dbe6" stroke-width="1.4"/>
+<g font-size="23" font-family="monospace" fill="#122446"><text x="32" y="184">CASE-017</text><text x="32" y="257">CASE-032</text></g>
+<g fill="#fae6e1"><rect x="290" y="156" width="166" height="40" rx="10"/><rect x="290" y="229" width="166" height="40" rx="10"/></g>
+<g fill="#aa321c" font-size="20" font-weight="bold" text-anchor="middle"><text x="373" y="183">Missing</text><text x="373" y="256">Duplicate</text></g>
+<text x="32" y="321" fill="#194cce" font-size="19" font-weight="bold">Check your own batch →</text></g></g>
+</svg>

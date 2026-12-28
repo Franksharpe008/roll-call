@@ -1,0 +1,21 @@
+name: Report a coverage issue
+description: Explain a missed item, false match or input problem using fictional data.
+title: "[Check] "
+body:
+  - type: markdown
+    attributes:
+      value: "Use invented IDs. Omit private records, client names and real paths."
+  - type: textarea
+    attributes:
+      label: What two lists did you compare?
+      placeholder: "Two IDs were expected. The same ID appeared twice in results."
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What did you expect and what happened?
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Browser or Python version and operating system

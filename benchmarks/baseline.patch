@@ -1,0 +1,123 @@
+--- a/skills/roll-call/scripts/inputs.py
++++ b/skills/roll-call/scripts/inputs.py
+@@ -7,8 +7,8 @@
+ import io
+ import json
+ import os
+-import re
+ import stat
++import unicodedata
+ from dataclasses import dataclass
+ from pathlib import Path
+ from zipfile import ZipFile
+@@ -21,7 +21,7 @@
+     pass
+ 
+ 
+-@dataclass(slots=True)
++@dataclass
+ class Entry:
+     where: str
+     key: str = ""
+@@ -30,18 +30,21 @@
+     problem: str = ""
+ 
+ 
+-INVALID_CHARS = re.compile(
+-    r"[\x00-\x1f\x7f-\x9f\ud800-\udfff\u202a-\u202e\u2066-\u2069]"
+-)
+-
+-
+ def field(value):
+     # An integer is safe only when its representation is unambiguous.
+     if type(value) is int and abs(value) <= 2**53 - 1:
+         return str(value)
+     if not isinstance(value, str) or not value.strip():
+         raise Invalid("blank, non-text or unsafe identifier")
+-    if value != value.strip() or len(value) > 1024 or INVALID_CHARS.search(value):
++    if (
++        value != value.strip()
++        or len(value) > 1024
++        or any(
++            unicodedata.category(c) in {"Cc", "Cs"}
++            or c in "\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069"
++            for c in value
++        )
++    ):
+         raise Invalid("surrounding whitespace, hidden controls or over 1024 characters")
+     return value
+ 
+@@ -132,16 +135,12 @@
+         raise Invalid("duplicate column header")
+     if not set(columns).issubset(header):
+         raise Invalid("choose an existing column. Headers are " + repr(header[:15]))
+-    single = header.index(columns[0]) if len(columns) == 1 else None
+     for i, row in enumerate(rows, 2):
+         if not row or all(v is None for v in row):
+             continue
+         if len(row) != len(header):
+             raise Invalid(f"row {i} has a different width from the header")
+-        if single is not None:
+-            yield f"row {i}", {columns[0]: row[single]}
+-        else:
+-            yield f"row {i}", dict(zip(header, row))
++        yield f"row {i}", dict(zip(header, row))
+ 
+ 
+ def excel_rows(data, sheet, columns):
+@@ -264,21 +263,17 @@
+             rows = tabular(reader, columns)
+         else:
+             rows = json_rows(text, ext)
+-    selectors = [
+-        (name, attr)
+-        for name, attr in ((key, "key"), (rev, "revision"), (status, "status"))
+-        if name
+-    ]
+     for where, row in rows:
+         e = Entry(where)
+         try:
+             if not isinstance(row, dict):
+                 raise Invalid("expected a record object")
+-            for name, attr in selectors:
+-                try:
+-                    setattr(e, attr, field(row.get(name)))
+-                except Invalid as err:
+-                    raise Invalid(f"{attr} unavailable ({err})") from None
++            for name, attr in ((key, "key"), (rev, "revision"), (status, "status")):
++                if name:
++                    try:
++                        setattr(e, attr, field(row.get(name)))
++                    except Invalid as err:
++                        raise Invalid(f"{attr} unavailable ({err})") from None
+         except Invalid as err:
+             e.problem = str(err)
+         yield e
+--- a/skills/roll-call/scripts/roll_call.py
++++ b/skills/roll-call/scripts/roll_call.py
+@@ -7,7 +7,6 @@
+ import json
+ import sys
+ from collections import Counter, defaultdict
+-from itertools import chain
+ from pathlib import Path
+ 
+ from inputs import Invalid, field, load
+@@ -49,7 +48,7 @@
+                     [item] if side == "actual" else [],
+                     detail=item.problem,
+                 )
+-    for key in chain(left, (k for k in right if k not in left)):
++    for key in sorted(left.keys() | right.keys()):
+         a, b = left.get(key, []), right.get(key, [])
+         if len(a) > 1:
+             flag("ambiguous_expected", key, a, b)
+@@ -57,7 +56,7 @@
+             flag("duplicate", key, a, b)
+         if not a:
+             flag("extra", key, a, b)
+-        if len(a) != 1 or len(b) > 1 or a[0].problem or (b and b[0].problem):
++        if len(a) != 1 or len(b) > 1 or any(item.problem for item in a + b):
+             continue
+         reason = ""
+         if not b:
